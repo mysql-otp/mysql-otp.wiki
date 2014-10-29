@@ -4,7 +4,9 @@ MySQL/OTP project wiki
 About the project
 -----------------
 
-This project is initiated by [emfa](https://github.com/emfa/), [RaoH](https://github.com/RaoH/) and [zuiderkwast](https://github.com/zuiderkwast/)). We're using Erlang and MySQL in a proprietory project. Currently we're are using [Emysql](/Eonblast/Emysql/) with a few patches but we see problems with it and we think that the community lacks a good driver. We decided to make this project separate from the company where we work (Textalk) and to make it a project with the sole purpose to provide an good MySQL driver to the free software community. We are doing this in our spare time but we hope to be able to spend some office time on it in the future.
+This project is initiated by [emfa](https://github.com/emfa/), [RaoH](https://github.com/RaoH/) and [zuiderkwast](https://github.com/zuiderkwast/). We're using Erlang and MySQL in a proprietory project where we currently are using [Emysql](/Eonblast/Emysql/) with a few patches but have some problems with it and we think that the community lacks a good driver.
+
+We decided to make this a project separate from the company where we work (Textalk) and to make it a project with the sole purpose to provide an good MySQL driver to the free software community. We are doing this in our spare time but we hope to be able to spend some office time on it in the future.
 
 We welcome everyone interested in a new MySQL driver for Erlang to post bug reports and suggestions using the issue tracker or this wiki and to contribute code by pull requests. Active contributors will be added as owners of this github "organisation". Important decisions are made by these owners.
 
@@ -26,6 +28,8 @@ Just adding some tasks here while i'm at it. We could use the issue tracker for 
 
 API suggestion
 --------------
+
+The module `mysql` for the public API. Nobody would use another mysql driver in the same project so the name clash with the old driver shouldn't be a problem, should it?
 
 ```Erlang
 Opts = [{host, "localhost"}, {user, "foo"}, {password, "hello"},

@@ -41,13 +41,16 @@ Opts = [{host, "localhost"}, {user, "foo"}, {password, "hello"},
 %% A query returning results
 {ok, ColumNames, Rows} = mysql:query(Pid, <<"SELECT * FROM mytable">>),
 
-%% An "anonymous prepared statement" with parameters, prepared and executed on the fly
-{ok, ColumnNames, Rows} = mysql:query(Pid, <<"SELECT * FROM mytable WHERE id=?">>, [42]),
+%% An "anonymous prepared statement" with parameters, prepared and executed
+%% on the fly
+{ok, ColumnNames, Rows} =
+    mysql:query(Pid, <<"SELECT * FROM mytable WHERE id=?">>, [42]),
 
 %% A query not returning any rows just returns ok.
-ok = mysql:query(Pid, "INSERT INTO mytable (foo, bar) VALUES (?, ?)", [1, 42]),
+ok = mysql:query(Pid, "INSERT INTO mytable (foo, bar) VALUES (?, ?)",
+                 [1, 42]),
 
-%% Separate calls to fetch more info from the last query and the connection state
+%% Separate calls to fetch more info about the last query
 LastInsertId = mysql:insert_id(Pid),
 AffectedRows = mysql:affected_rows(Pid),
 WarningCount = mysql:warning_count(Pid),
@@ -60,9 +63,9 @@ WarningCount = mysql:warning_count(Pid),
 {ok, StmtId} = mysql:prepare(Pid, "SELECT * FROM mytable WHERE id=?"),
 {ok, Columns, Rows} = mysql:execute(Pid, StmtId, [42]).
 
-%% Transactions.
-%% If an exception occurs, the transaction is rollbacked without catching the exception.
-%% This means transactions are transparent to error handling.
+%% Transactions: If an exception (throw/error/exit) occurs, the transaction
+%% is rollbacked without catching the exception. This means transactions are
+%% transparent to error handling.
 try
     mysql:transaction(
         Pid,

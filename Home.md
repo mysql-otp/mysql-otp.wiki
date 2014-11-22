@@ -4,11 +4,11 @@ MySQL/OTP project wiki
 About the project
 -----------------
 
-This project is initiated by [emfa](https://github.com/emfa/), [RaoH](https://github.com/RaoH/) and [zuiderkwast](https://github.com/zuiderkwast/). We're using Erlang and MySQL in a proprietary project where we currently are using [Emysql](/Eonblast/Emysql/) with a few patches but have some problems with it and we think that the community lacks a good driver.
+This project is initiated by [emfa](https://github.com/emfa/), [RaoH](https://github.com/RaoH/) and [zuiderkwast](https://github.com/zuiderkwast/). We're using Erlang and MySQL in a project where we currently are using [Emysql](/Eonblast/Emysql/) with a few patches but we have some problems with it and we think that the community lacks a good client library.
 
 We decided to make this a project separate from the company where we work (Textalk) and to make it a project with the sole purpose to provide an good MySQL driver to the free software community. We are doing this in our spare time but we hope to be able to spend some office time on it in the future.
 
-We welcome everyone interested in a new MySQL driver for Erlang to post bug reports and suggestions using the issue tracker or this wiki and to contribute code by pull requests. Active contributors will be added as owners of this github "organisation". Important decisions are made by these owners.
+We welcome everyone interested in a new MySQL client for Erlang to post bug reports and suggestions using the issue tracker or this wiki and to contribute code by pull requests. Active contributors will be added as owners of this github "organisation". Important decisions are made by these owners.
 
 TODO
 ----
@@ -16,27 +16,31 @@ TODO
 Just adding some tasks here while i'm at it. We could use the issue tracker for this.
 
 - [ ] Decide the public API
+  - [x] Functions
+  - [ ] MySQL value representation in Erlang (decided except for a few cases)
 - [ ] Implement stuff
   - [x] Implement socket communication
   - [x] Implement handshake
-  - [x] Implement the text protocol (for ordinary queries)
-  - [ ] Implement the binary protocol (for prepared statements)
+  - [x] Implement most of the text protocol (for ordinary queries)
+  - [x] Implement most of the binary protocol (for prepared statements)
+  - [ ] Implement the parts where value representation is not yet decided (TIME, etc.)
 - [ ] Set up Travis
 - [ ] Documentation
   - [ ] Simple example
   - [ ] Example on use with poolboy
+  - [ ] Host the EDoc on Github pages -- automate this
 
-API suggestion
---------------
+API functions
+-------------
 
-The module `mysql` for the public API. Nobody would use another mysql driver in the same project so the name clash with the old driver shouldn't be a problem, should it?
+The module `mysql` for the public API. Nobody would use this client and the old mysql client with the same module name in the same project so the name clash shouldn't be a problem, should it?
 
 ```Erlang
 Opts = [{host, "localhost"}, {user, "foo"}, {password, "hello"},
         {database, "test"}],
 
-%% This will maybe be renamed to start_link/1
-{ok, Pid} = mysql:connect(Opts),
+%% Connect and link to the connection process
+{ok, Pid} = mysql:start_link(Opts),
 
 %% A query returning results
 {ok, ColumNames, Rows} = mysql:query(Pid, <<"SELECT * FROM mytable">>),

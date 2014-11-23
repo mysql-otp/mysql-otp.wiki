@@ -44,12 +44,23 @@ Emysql style
 
 `{date, calendar:date()}`, `{time, calendar:time()}`, `{datetime, calendar:datetime()}`
 
-Also accepts terms on the form `{integer(), integer(), integer()}` for DATE and TIME values. (This is sent as a number `YYMMDD` or equivallent `HHMMSS` and implicitly converted by MySQL to the type required by the context.)
+Microseconds: no
 
-Can represent microseconds: unknown (FIXME: look in the source code)
+Negative TIME values: no
 
-Pros and cons:
-  * TODO
+Also accepts terms on the form `{integer(), integer(), integer()}` for DATE and TIME values.
+
+TIME and DATE values are sent as a string on the form `YYMMDD` or equivallent `HHMMSS` and implicitly converted by MySQL to the type required by the context. If used in a DATETIME context, it will be interpreted as a date. Example:
+
+```
+mysql> SELECT '101112' + INTERVAL 1 HOUR;
++----------------------------+
+| '101112' + INTERVAL 1 HOUR |
++----------------------------+
+| 2010-11-12 01:00:00        |
++----------------------------+
+1 row in set (0,00 sec)
+```
 
 Epgsql
 ------

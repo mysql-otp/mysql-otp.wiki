@@ -10,6 +10,13 @@ The TIME type in MySQL needs some extra attention. It is actually used for two d
 
 A point in time is always between 00:00:00 and 23:59:59.999999 while a duration can be outside this interval. A `calendar:time()` is always within the interval and does not include microseconds.
 
+Microseconds
+------------
+
+Microseconds are not used by default in MySQL and was not implemeted at all in the erly versions. They seem to have been added mostly for standard SQL conformance. From MySQL 5.6.4 it is possible to declare a DATETIME with microseconds one must write DATETIME(6) and for NOW() to return a DATETIME with microseconds, one must write NOW(6). Before 5.6.4 it was not possible to store TIME and DATETIMEs with microsecond precision.
+
+Microseconds are also not included in the OTP calendar types. Therefore, we could consider microseconds a corner case that should not be a major factor for deciding on the representation.
+
 Possible Erlang representations of date and time values
 -------------------------------------------------------
 
@@ -34,8 +41,6 @@ TIME without microseconds | `{Days :: integer(), calendar:time()}`
 TIME with microseconds | `{Days :: integer(), {0..23, 0..59, float()}}`
 
 One possibility for TIME is `{Days :: integer(), calendar:time()}`. This is used by `calendar:seconds_to_daystime()` and can represent TIME values outside the interval [00:00:00, 23:59:59] though it still doesn't represent microseconds.
-
-Microseconds are not used by default in MySQL and was not implemeted at all in the erly versions. They seem to have been added mostly for standard SQL conformance. (To declare a DATETIME with microseconds one must write DATETIME(6) and for NOW() to return a DATETIME with microseconds, one must write NOW(6).) Microseconds are also not included in the OTP calendar types. Therefore, we could consider microseconds a corner case that should not be a major factor for deciding on the representation.
 
 The idea is to replace the seconds part with a float() in the presence of microseconds. These values will look similar to the calendar ones but calendar functions will probably not work on them.
 

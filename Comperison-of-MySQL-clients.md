@@ -1,0 +1,87 @@
+This page aims at comparing some different MySQL clients/drivers for Erlang.
+
+This chart compares MySQL/OTP to the most used ones. More are listed in less detail below.
+
+                                        | MySQL/OTP | Emysql   | erlang-mysql-driver  | ProcessOne
+----------------------------------------|-----------|----------|----------------------|-----------
+Text protocol                           | yes       | yes      | yes                  | yes
+Binary protocol for prepared statements | yes       | no       | no                   | no
+Transactions                            | (planned) | no       | yes, problematic [1] | no
+Connection pool                         | 3rd party | build-in | built-in             | simple round-robin
+Usable without connection pool          | yes       | ?        | ?                    | yes
+Records in public API                   | no        | yes      | yes                  | yes
+Auth method "native"                    | yes       | yes      | yes                  | yes
+Auth method "old"                       | no        | yes      | yes                  | yes
+Other auth methods                      | no        | no       | no                   | no
+SSL                                     | no        | no       | no                   | no
+Compression                             | no        | no       | no                   | no
+Old handshake (MySQL < 4.1)             | no        | yes      | yes                  | yes
+New handshake (MySQL >= 4.1)            | yes       | yes      | yes                  | yes
+Code coverage of tests                  | 84%       | some     | none                 | none
+Values converted to Erlang terms        | yes       | yes      | yes                  | no [2]
+DECIMAL as float (precision loss)       | no [3]    | yes      | ?                    | N/A
+Microseconds in TIME and DATETIME<br>(MySQL 5.6.4+) | yes | no    | no                   | N/A
+Negative TIME                           | yes       | no       | ?                    | N/A
+License                                 | LGPL      | BSD      | BSD                  | BSD
+
+Notes:
+
+1. Uncaught exceptions such as `throw(foo)` don't cause the transaction to rollback.
+2. All values are returned as binary or string (option) except NULL which is returned as an atom.
+3. DECIMAL values are currently represented as binaries on the form `<<"3.120000">>`.
+
+Emysql
+------
+
+Emysql is a rewrite of the older erlang-mysql-driver. It works with Erlang/OTP 7.1 with warnings for deprecated types.
+
+Architecture: The application supervises a "connection manager" which is a gen_server that manages multiple connection pools. A connection is not a process but just a record in the state of the connection manager. When a query is executed, a process is spawned to execute the query and error handling is done by monitoring this process. Instead of a timeout on the recv calls from the socket, the process is killed after a certain time if a query takes too long to execute, whereafter a new connection is opened and returned to the connection pool. This design makes error handling very messy and transactions not feasible to implement. Therefore, Emysql still lacks transaction support.
+
+The connection pool opens all the connections of the pool size at ones. If the pool size is 100 but only a few are used, Emysql still opens and keeps 100 connections to the database. (Poolboy doesn't.)
+
+erlang-mysql-driver
+-------------------
+
+There are multiple versions of this historic driver. It shares much of the design with Emysql and thus many of Emysql's problems. It's not been updated since 2007.
+
+The queries are executed in the caller's process. The process dictionary of caller's process is used for things such as transaction state. There is transaction handling but it is not bomb-proof. (Exceptions such as `throw(foo)` that doesn't always cause the transaction to rollback.)
+
+Description from the project:
+
+> This MySQL driver for Erlang is based on the Yxa driver obtained from Process One (at https://support.process-one.net/doc/display/CONTRIBS/Yxa). It includes several new features such as prepared statements, transactions, binary queries, type-converted query results, more efficient logging and a new connection pooling mechanism.
+
+https://code.google.com/p/erlang-mysql-driver/
+
+ProcessOne
+----------
+
+This appears to be the first MySQL client library in Erlang. ProcessOne is the main developer of ejabberd and this mysql client appears to be developed mainly for use with ejabberd. It appears to be in use and has commits from 2014. Emysql and erlang-mysql-driver are based on an early version of this one.
+
+https://github.com/processone/mysql
+
+mysqlerl
+--------
+
+This is a port driver using one OS process per connection. This is not usually what you want.
+
+"ODBC compatible MySQL Erlang port driver, using libmysqlclient."
+
+https://github.com/bjc/mysqlerl
+
+ErlMySQL
+--------
+
+This client by Alexei Krasnopolski is said to be modelled after MySQL Connector/C, the main C client library. It has implemented many features such as the binary protocol for prepared statements.
+
+Architecture: An application supervises multiple connection pools. Each connection pool manages connections. A connection is a gen_server. The library contains multiple unprefixed modules with general names such as "connection" and "helper_common".
+
+Interface: Multiple modules are used in the public interface, notably "my" (to create a connection pool which he calls "datasource"), "datasource" (to get a connection) and "connection" (to execute queries, etc.). Records are used at all levels.
+
+* Erlang native driver
+* Binary protocol: yes
+* Records in public API: yes
+* Website: http://erlmysql.sourceforge.net/
+* Source code: http://sourceforge.net/p/erlmysql/code/HEAD/tree/source/trunk/
+* Appeared: 2010
+* Latest version: 1.2.4 (2014)
+* License: Apache 2

@@ -1,96 +1,58 @@
 MySQL/OTP project wiki
 ======================
 
-About the project
+Why another MySQL driver?
+-------------------------
+
+There are several MySQL drivers already in Erlang. One could argue that we should contribute to one of
+the existing ones of which [Emysql](/Eonblast/Emysql/) is the most widely used. I (Viktor) have
+contributed to Emysql in order to improve it, but it has some serious flaws that are not possible to fix
+without changing the API and thus breaking backward compatibility:
+
+* First of all, Emysql is tightly coupled with a built-in connection pool. When executing a sequence of
+  queries, each of them typically executes on a different connection. As a user, it is virtually
+  impossible to checkout a connection from the connection pool, make a sequence of queries over the
+  connection and then safely return it to the pool. This makes it very hard to implement transactions. As
+  of today, Emysql doens't have transactions, which is arguably poor for a driver toward a transactional
+  RDBMS like MySQL.
+* Further, Emysql only implements the so called "text protocol" for plain queries and avoids the "binary
+  protocol" for prepared statements with a workaround where session variables on the server are set and
+  the prepared statement is executed with `EXECUTE` SQL code in a plain query.
+* Finally, the source code of Emysql is messy. It doesn't have a clear separation of connection pool,
+  connection, socket communication and the protocol itself. Processes are spawned and monitored in an
+  ad-hoc fashion instead of rock-solid gen_servers and supervision trees.
+
+We started playing with the idea of creating a new driver (AKA client library) from scratch. More ideas
+came up on what we wanted to change in Emysql and I (Viktor) started to implement them. The name
+MySQL/OTP suggests we wanted to make it more "OTP-ish". These are some of the main differences from
+Emysql:
+
+* Don't use records in the public API.
+* Use a proper gen_server for a connection.
+* Don't include a connection pool. Poolboy is a general purpose worker pool factory which does this job
+  very well. For instance, it is commonly used with the PostgreSQL driver. For those who don't need a
+  connection pool, it is enough to add a MySQL connection to a standard OTP supervision tree.
+
+About the authors
 -----------------
 
-This project is initiated by [emfa](https://github.com/emfa/), [RaoH](https://github.com/RaoH/) and [zuiderkwast](https://github.com/zuiderkwast/). We're using Erlang and MySQL in a project where we currently are using [Emysql](/Eonblast/Emysql/) with a few patches but we have some problems with it and we think that the community lacks a good client library.
+This project was initiated by Emil "Emfa" ([emfa](https://github.com/emfa/)), Raoul ([RaoH](https://github.com/RaoH/)) and Viktor ([zuiderkwast](https://github.com/zuiderkwast/)). We work for Textalk AB where we're using Erlang and MySQL in an e-commerce platform. Most of the code so far has
+been written by Viktor (including this introduction).
 
-We decided to make this a project separate from the company where we work (Textalk) and to make it a project with the sole purpose to provide an good MySQL driver to the free software community. We are doing this in our spare time but we hope to be able to spend some office time on it in the future.
+Mission
+-------
+
+We decided to make this a project separate from the company where we work and to make it a project with
+the sole purpose to provide an good MySQL driver to the free software community. We are doing this in
+our spare time but we hope to be able to spend some office time on it in the future.
 
 We welcome everyone interested in a new MySQL client for Erlang to post bug reports and suggestions using the issue tracker or this wiki and to contribute code by pull requests. Active contributors will be added as owners of this github "organisation". Important decisions are made by these owners.
 
-TODO
-----
-
-Just adding some tasks here while i'm at it. We could use the issue tracker for this.
-
-- [ ] Decide the public API
-  - [x] Functions
-  - [ ] MySQL value representation in Erlang (decided except for a few cases)
-- [ ] Implement stuff
-  - [x] Implement socket communication
-  - [x] Implement handshake
-  - [x] Implement most of the text protocol (for ordinary queries)
-  - [x] Implement most of the binary protocol (for prepared statements)
-  - [ ] Implement the parts where value representation is not yet decided (TIME, etc.)
-- [ ] Set up Travis
-- [ ] Documentation
-  - [ ] Simple example
-  - [ ] Example on use with poolboy
-  - [ ] Host the EDoc on Github pages -- automate this
-
-API functions
--------------
-
-The module `mysql` for the public API. Nobody would use this client and the old mysql client with the same module name in the same project so the name clash shouldn't be a problem, should it?
-
-```Erlang
-Opts = [{host, "localhost"}, {user, "foo"}, {password, "hello"},
-        {database, "test"}],
-
-%% Connect and link to the connection process
-{ok, Pid} = mysql:start_link(Opts),
-
-%% A query returning results
-{ok, ColumNames, Rows} = mysql:query(Pid, <<"SELECT * FROM mytable">>),
-
-%% An "anonymous prepared statement" with parameters, prepared and executed
-%% on the fly
-{ok, ColumnNames, Rows} =
-    mysql:query(Pid, <<"SELECT * FROM mytable WHERE id=?">>, [42]),
-
-%% A query not returning any rows just returns ok.
-ok = mysql:query(Pid, "INSERT INTO mytable (foo, bar) VALUES (?, ?)",
-                 [1, 42]),
-
-%% Separate calls to fetch more info about the last query
-LastInsertId = mysql:insert_id(Pid),
-AffectedRows = mysql:affected_rows(Pid),
-WarningCount = mysql:warning_count(Pid),
-
-%% Named prepared statements
-{ok, foo} = mysql:prepare(Pid, "SELECT * FROM mytable WHERE id=?", foo),
-{ok, Columns, Rows} = mysql:execute(Pid, foo, [42]),
-
-%% Unnamed prepared statements
-{ok, StmtId} = mysql:prepare(Pid, "SELECT * FROM mytable WHERE id=?"),
-{ok, Columns, Rows} = mysql:execute(Pid, StmtId, [42]).
-
-%% Transactions: If an exception (throw/error/exit) occurs, the transaction
-%% is rollbacked without catching the exception. This means transactions are
-%% transparent to error handling.
-try
-    mysql:transaction(
-        Pid,
-        fun () ->
-            ok = mysql:query(Pid, "INSERT INTO mytable (foo) VALUES (1)"),
-            throw(foo),
-            ok = mysql:query(Pid, "INSERT INTO mytable (foo) VALUES (1)")
-        end
-    )
-catch
-    throw:foo ->
-        %% Foo occurred. Fortunately nothing was stored.
-        foo_occured
-end.
-```
-
-Code structure suggestion
--------------------------
+Internal design
+---------------
 
 Modules:
 
 * mysql: public API
-* mysql_connection: gen_server
-* mysql_protocol: parse packets, build packets
+* mysql_connection: gen_server, socket communitaction
+* mysql_protocol: parse packets, build packets, encode and decode values...

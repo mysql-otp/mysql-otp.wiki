@@ -13,9 +13,9 @@ without changing the API and thus breaking backward compatibility:
   queries, each of them typically executes on a different connection. As a user, it is virtually
   impossible to checkout a connection from the connection pool, make a sequence of queries over the
   connection and then safely return it to the pool. This makes it very hard to implement transactions. As
-  of today, Emysql doens't have transactions, which is arguably poor for a driver toward a transactional
+  of today, Emysql doesn't have transactions, which is arguably poor for a driver toward a transactional
   RDBMS like MySQL.
-* Further, Emysql only implements the so called "text protocol" for plain queries and avoids the "binary
+* Further, Emysql only implements the so-called "text protocol" for plain queries and avoids the "binary
   protocol" for prepared statements with a workaround where session variables on the server are set and
   the prepared statement is executed with `EXECUTE` SQL code in a plain query.
 * Finally, the source code of Emysql is messy. It doesn't have a clear separation of connection pool,
@@ -23,7 +23,7 @@ without changing the API and thus breaking backward compatibility:
   ad-hoc fashion instead of rock-solid gen_servers and supervision trees.
 
 We started playing with the idea of creating a new driver (AKA client library) from scratch. More ideas
-came up on what we wanted to change in Emysql and I (Viktor) started to implement them. The name
+came up on what we wanted to change in Emysql and I (Viktor) started to implement them. As the name
 MySQL/OTP suggests we wanted to make it more "OTP-ish". These are some of the main differences from
 Emysql:
 
@@ -36,14 +36,13 @@ Emysql:
 About the authors
 -----------------
 
-This project was initiated by Emil "Emfa" ([emfa](https://github.com/emfa/)), Raoul ([RaoH](https://github.com/RaoH/)) and Viktor ([zuiderkwast](https://github.com/zuiderkwast/)). We work for Textalk AB where we're using Erlang and MySQL in an e-commerce platform. Most of the code so far has
-been written by Viktor (including this introduction).
+This project was initiated by Emil "Emfa" ([emfa](https://github.com/emfa/)), Raoul ([RaoH](https://github.com/RaoH/)) and Viktor ([zuiderkwast](https://github.com/zuiderkwast/)). We work for Textalk AB where we're using Erlang and MySQL in an e-commerce platform. Most of the code so far, as well as this introduction, have been written by Viktor.
 
 Mission
 -------
 
 We decided to make this a project separate from the company where we work and to make it a project with
-the sole purpose to provide an good MySQL driver to the free software community. We are doing this in
+the sole purpose to provide a good MySQL driver to the free-software community. We are doing this in
 our spare time but we hope to be able to spend some office time on it in the future.
 
 We welcome everyone interested in a new MySQL client for Erlang to post bug reports and suggestions using the issue tracker or this wiki and to contribute code by pull requests. Active contributors will be added as owners of this github "organisation". Important decisions are made by these owners.
@@ -54,5 +53,5 @@ Internal design
 Modules:
 
 * mysql: public API
-* mysql_connection: gen_server, socket communitaction
+* mysql_connection: gen_server, socket communication
 * mysql_protocol: parse packets, build packets, encode and decode values...

@@ -32,6 +32,6 @@ Emysql:
 About the authors
 -----------------
 
-This project was initiated by Emil "Emfa" ([emfa](https://github.com/emfa/)), Raoul ([RaoH](https://github.com/RaoH/)) and Viktor ([zuiderkwast](https://github.com/zuiderkwast/)). We work for Textalk AB where we're using Erlang and MySQL in an e-commerce platform. Most of the code so far, as well as this introduction, have been written by Viktor.
+This project was initiated by Emil "Emfa" ([emfa](https://github.com/emfa/)), Raoul ([RaoH](https://github.com/RaoH/)) and Viktor ([zuiderkwast](https://github.com/zuiderkwast/)). We work for company where we're using Erlang and MySQL in an e-commerce platform where we have the pleasure to replace PHP code with Erlang code.
 
 We hope that a decent driver for MySQL can ease the transition from Perl/PHP/Python to Erlang for some of all those web projects built on the so called LAMP stack.

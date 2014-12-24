@@ -23,8 +23,8 @@ Old handshake (MySQL < 4.1)             | no        | yes      | yes            
 New handshake (MySQL >= 4.1)            | yes       | yes      | yes                  | yes
 Code coverage of tests                  | 97%       | some     | none                 | none
 Values converted to Erlang terms        | yes       | yes      | yes                  | no [2]
-DECIMAL as float (precision loss)       | when possible [3]    | yes      | ?                    | N/A
-Microseconds in TIME and DATETIME<br>(MySQL 5.6.4+) | yes | no    | no                   | N/A
+DECIMAL without precision loss          | yes [3]   | no, float | ?                   | N/A
+Microseconds in TIME and DATETIME<br>(MySQL 5.6.4+) | yes | no | no                   | N/A
 Negative TIME                           | yes       | no       | ?                    | N/A
 BIT(N) representation                   | bitstring | binary   | binary               | N/A
 License                                 | LGPL      | BSD      | BSD                  | BSD
@@ -33,16 +33,14 @@ Notes:
 
 1. Uncaught exceptions such as `throw(foo)` don't cause the transaction to rollback.
 2. All values are returned as binary or string (option) except NULL which is returned as an atom.
-3. DECIMAL values are currently represented as integers or floats when possible whithout precision loss. High precision decimals are returned as binaries on the form `<<"3.120000000000000000000000042">>`.
+3. DECIMAL values are represented as integers or floats when possible whithout precision loss. High precision decimals are returned as binaries on the form `<<"3.120000000000000000000000042">>`. This representation of DECIMALs is inspired by the odbc OTP application. (Emysql converts these to floats which results in precision loss.)
 
 Emysql
 ------
 
 Emysql is a rewrite of the older erlang-mysql-driver. It works with Erlang/OTP 7.1 with warnings for deprecated types.
 
-Architecture: The application supervises a "connection manager" which is a gen_server that manages multiple connection pools. A connection is not a process but just a record in the state of the connection manager. When a query is executed, a process is spawned to execute the query and error handling is done by monitoring this process. Instead of a timeout on the recv calls from the socket, the process is killed after a certain time if a query takes too long to execute, whereafter a new connection is opened and returned to the connection pool. This design makes error handling very messy and transactions not feasible to implement. Therefore, Emysql still lacks transaction support.
-
-The connection pool opens all the connections of the pool size at ones. If the pool size is 100 but only a few are used, Emysql still opens and keeps 100 connections to the database. (Poolboy doesn't.)
+Architecture: The application supervises a "connection manager" which is a gen_server that manages multiple connection pools. A connection is not a process but just a record in the state of the connection manager. When a query is executed, a process is spawned to execute the query and error handling is done by monitoring this process. Instead of a timeout on the recv calls from the socket, the process is killed after a certain time if a query takes too long to execute, whereafter a new connection is opened and returned to the connection pool. This design makes error handling very messy and transactions not feasible to implement. Therefore, Emysql still as of 2014-12-24 lacks transaction support.
 
 erlang-mysql-driver
 -------------------

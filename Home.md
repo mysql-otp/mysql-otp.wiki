@@ -14,6 +14,8 @@ contributed to Emysql in the past in order to improve it, but it has some proble
    other half (the "binary protocol") which should be used for prepared statements.
 3. The API could be better...
 
+See [[Comparison of MySQL clients]] for a side-by-side comparison of features.
+
 We started playing with the idea of creating a new driver (AKA client library) from scratch. More ideas
 came up on what we wanted to change in Emysql and I (Viktor) started to implement them. As the name
 MySQL/OTP suggests we wanted to make it more "OTP-ish". These are some of the main differences from

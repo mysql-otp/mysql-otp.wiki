@@ -4,12 +4,12 @@ This chart compares MySQL/OTP to the most used ones. More are listed in less det
 
                                         | MySQL/OTP | Emysql   | erlang-mysql-driver  | ProcessOne
 ----------------------------------------|-----------|----------|----------------------|-----------
-Compared version                        | 0.5.1     | 0.4.1    | ? (updated 2007)     | ?
+Compared version                        | 0.7.1     | 0.4.1    | ? (updated 2007)     | ?
 Text protocol                           | yes       | yes      | yes                  | yes
 Binary protocol for prepared statements | yes       | no       | no                   | no
 Transactions                            | yes       | no       | yes, problematic [1] | no
-Nestable transactions                   | (planned) | no       | no                   | no
-Restartable transactions                | (planned) | no       | no                   | no
+Nestable transactions                   | yes       | no       | no                   | no
+Restartable transactions                | yes       | no       | no                   | no
 Query timeouts without reconnect        | yes       | no       | no                   | no
 Connection pool                         | 3rd party | build-in | built-in             | simple round-robin
 Usable without connection pool          | yes       | ?        | ?                    | yes
@@ -21,9 +21,9 @@ SSL                                     | no        | no       | no             
 Compression                             | no        | no       | no                   | no
 Old handshake (MySQL < 4.1)             | no        | yes      | yes                  | yes
 New handshake (MySQL >= 4.1)            | yes       | yes      | yes                  | yes
-Code coverage of tests                  | 96%       | some     | none                 | none
+Code coverage of tests                  | 97%       | some     | none                 | none
 Values converted to Erlang terms        | yes       | yes      | yes                  | no [2]
-DECIMAL as float (precision loss)       | no [3]    | yes      | ?                    | N/A
+DECIMAL as float (precision loss)       | when possible [3]    | yes      | ?                    | N/A
 Microseconds in TIME and DATETIME<br>(MySQL 5.6.4+) | yes | no    | no                   | N/A
 Negative TIME                           | yes       | no       | ?                    | N/A
 BIT(N) representation                   | bitstring | binary   | binary               | N/A

@@ -2,7 +2,7 @@ This page aims at comparing some different MySQL clients/drivers for Erlang.
 
 This chart compares MySQL/OTP to the most used ones. More are listed in less detail below.
 
-                                        | MySQL/OTP | Emysql   | erlang-mysql-driver  | ProcessOne
+                                        | MySQL/OTP | Emysql   | erlang-mysql-driver  | YXA
 ----------------------------------------|-----------|----------|----------------------|-----------
 Compared version                        | 0.7.1     | 0.4.1    | ? (updated 2007)     | ?
 Text protocol                           | yes       | yes      | yes                  | yes
@@ -45,7 +45,7 @@ Architecture: The application supervises a "connection manager" which is a gen_s
 erlang-mysql-driver
 -------------------
 
-There are multiple versions of this historic driver. It shares much of the design with Emysql and thus many of Emysql's problems. It's not been updated since 2007.
+There are multiple forks of this historic driver. It shares much of the design with Emysql and thus many of Emysql's problems. The source code at https://code.google.com/p/erlang-mysql-driver/ has not been updated since 2007. This is the driver listed by Oracle on the page https://dev.mysql.com/doc/refman/5.7/en/connectors-apis.html (2014-12-30).
 
 The queries are executed in the caller's process. The process dictionary of caller's process is used for things such as transaction state. There is transaction handling but it is not bomb-proof. (Exceptions such as `throw(foo)` that doesn't always cause the transaction to rollback.)
 
@@ -53,38 +53,21 @@ Description from the project:
 
 > This MySQL driver for Erlang is based on the Yxa driver obtained from Process One (at https://support.process-one.net/doc/display/CONTRIBS/Yxa). It includes several new features such as prepared statements, transactions, binary queries, type-converted query results, more efficient logging and a new connection pooling mechanism.
 
-https://code.google.com/p/erlang-mysql-driver/
+YXA
+---
 
-ProcessOne
-----------
+The first MySQL native driver seems to be this one, written by Magnus Ahltorp at KTH in 2002 for the YXA SIP software. Source code: https://github.com/fredrikt/yxa/tree/master/src/mysql.
 
-This appears to be the first MySQL client library in Erlang. ProcessOne is the main developer of ejabberd and this mysql client appears to be developed mainly for use with ejabberd. It appears to be in use and has commits from 2014. Emysql and erlang-mysql-driver are based on an early version of this one.
+ProcessOne seem to be using this driver in ejabberd with only minor modifications. It appears to be in use and has commits from 2014. Source code: https://github.com/processone/mysql.
 
-https://github.com/processone/mysql
+Emysql and erlang-mysql-driver are based on an early version of this one.
 
 mysqlerl
 --------
 
-This is a port driver using one OS process per connection. This is not usually what you want.
-
-"ODBC compatible MySQL Erlang port driver, using libmysqlclient."
-
-https://github.com/bjc/mysqlerl
+This is a port driver using one OS process per connection. This is not what you usually want. "ODBC compatible MySQL Erlang port driver, using libmysqlclient." Source code: https://github.com/bjc/mysqlerl.
 
 ErlMySQL
 --------
 
-This client by Alexei Krasnopolski is said to be modelled after MySQL Connector/C, the main C client library. It has implemented many features such as the binary protocol for prepared statements.
-
-Architecture: An application supervises multiple connection pools. Each connection pool manages connections. A connection is a gen_server. The library contains multiple unprefixed modules with general names such as "connection" and "helper_common".
-
-Interface: Multiple modules are used in the public interface, notably "my" (to create a connection pool which he calls "datasource"), "datasource" (to get a connection) and "connection" (to execute queries, etc.). Records are used at all levels.
-
-* Erlang native driver
-* Binary protocol: yes
-* Records in public API: yes
-* Website: http://erlmysql.sourceforge.net/
-* Source code: http://sourceforge.net/p/erlmysql/code/HEAD/tree/source/trunk/
-* Appeared: 2010
-* Latest version: 1.2.4 (2014)
-* License: Apache 2
+This client by Alexei Krasnopolski is said to be modelled after MySQL Connector/C, the main C client library. It has implemented many features such as the binary protocol for prepared statements. It is unknown whether this client is actually in use. The library contains multiple unprefixed modules with general names such as "connection" and "helper_common". The source code is available at http://sourceforge.net/p/erlmysql/code/HEAD/tree/source/trunk/ and generated EDoc at http://erlmysql.sourceforge.net/.

@@ -1,14 +1,15 @@
-There is no single obvious way to represent date and time values in Erlang. The calendar types date() and time() are both triples of integers, thus indistinguishable in the general case (e.g. `{10,10,10}`). Also, time() and datetime() don't include microseconds and thus can not propertly represent all MySQL time and datetime values.
-
-The TIME type
--------------
+There is no single obvious way to represent date and time values in Erlang. The calendar types date() and time() are both triples of integers, thus indistinguishable in the general case (e.g. `{10,10,10}`). Also, time() and datetime() don't include microseconds and thus can not propertly represent all MySQL time and datetime values. We decided to go for OTP calendar types when possible.
 
 The TIME type in MySQL needs some extra attention. It is actually used for two different things:
 
 1. A point in time (within a day, any day, every day, etc.)
 2. A duration
 
-A point in time is always between 00:00:00 and 23:59:59.999999 while a duration can be outside this interval. A `calendar:time()` is always within the interval and does not include microseconds.
+A point in time is always between 00:00:00 and 23:59:59.999999 while a duration can be negative or larger than 24 hours. A `calendar:time()` is always within the interval and does not include microseconds. We decided to represent TIME values in Erlang on the format as returned by `calendar:seconds_to_daystime/1`, namely `{Days, {Hours, Minutes, Seconds}}` where Days is any integer value, positive or negative. Note that in SQL "minus one second" is represented as `-00:00:01` while in "daystime format" it is represented as `{-1, {23, 59, 59}}`.
+
+DATE is represented as `calendar:date()`, i.e. a triple of integers.
+
+DATETIME and TIMESTAMP are represented as `calendar:datetime()`, i.e. `{{Year, Month, Day}, {Hours, Minutes, Seconds}}`.
 
 Microseconds
 ------------
@@ -17,20 +18,7 @@ Microseconds are not used by default in MySQL and was not implemeted at all in t
 
 Microseconds are also not included in the OTP calendar types. Therefore, we could consider microseconds a corner case that should not be a major factor for deciding on the representation.
 
-Possible Erlang representations of date and time values
--------------------------------------------------------
-
-* mostly OTP calendar types
-* Emysql style
-* epgsql style
-* erlang:timestamp() aka "now()"
-
-If we want more than one representation, we could add an option such as `{datetime, emysql | epgsql | now | ...}`.
-
-OTP calendar + other
---------------------
-
-OTP calendar types when possible and when unambigous.
+We decided to replace the `Seconds` part in `calendar:time()` with a `float()` in the presence of microseconds. These values will look similar to the calendar ones but calendar functions will probably not work on them.
 
 MySQL | Erlang
 ------|---------
@@ -40,71 +28,22 @@ DATETIME with microseconds | `{calendar:date(), {0..23, 0..59, float()}}`
 TIME without microseconds | `{Days :: integer(), calendar:time()}`
 TIME with microseconds | `{Days :: integer(), {0..23, 0..59, float()}}`
 
-One possibility for TIME is `{Days :: integer(), calendar:time()}`. This is used by `calendar:seconds_to_daystime()` and can represent TIME values outside the interval [00:00:00, 23:59:59] though it still doesn't represent microseconds.
+Migrating from Emysql
+---------------------
 
-The idea is to replace the seconds part with a float() in the presence of microseconds. These values will look similar to the calendar ones but calendar functions will probably not work on them.
+In Emysql DATE, TIME and DATETIME values are represented as `{date, calendar:date()}`, `{time, calendar:time()}`, `{datetime, calendar:datetime()}` respectivtely. Microseconds are not possible and neither is negative TIME values.
 
-Emysql style
-------------
+As input, terms on the form `{integer(), integer(), integer()}` are also possible for DATE and TIME values. They are sent in text form and MySQL interprets the values as DATE or a TIME depending on the context. (DATE and TIME values are sent as strings on the form `YYMMDD` or equivallently `HHMMSS` which MySQL interprets correctly for columns of the types DATE and TIME. If used in a DATETIME context, it is interpreted as a date.)
 
-`{date, calendar:date()}`, `{time, calendar:time()}`, `{datetime, calendar:datetime()}`
+Time zones
+----------
 
-Microseconds: no
+MySQL/OTP does not attempt to convert any date or time value with regard to time zones. Here is an introduction to what needs to be considered if you need to do that.
 
-Negative TIME values: no
+In MySQL, TIMESTAMP values are stored in UTC and converted to and from the local timezone when the values are fetched and stored. DATETIME, DATE and TIME values are stored without timezone information. For these you typically have to assume that they are stored in the server's current time zone and the server time zone never changes (apart from summer time aka daylight saving time).
 
-Also accepts terms on the form `{integer(), integer(), integer()}` for DATE and TIME values.
+To determine which time zone MySQL regards as the current time zone, the MySQL variables `@@time_zone` is either a named time zone but most often it is `SYSTEM` which indicates that the current timezone is the "system timezone". The system time zone is given by the `@@system_time_zone` variable. In my case, I get `CET` as the system time zone.
 
-TIME and DATE values are sent as a string on the form `YYMMDD` or equivallent `HHMMSS` and implicitly converted by MySQL to the type required by the context. If used in a DATETIME context, it will be interpreted as a date. Example:
+Can we assume all datetime values we get from MySQL are in the current timezone? Well, not really. For TIMESTAMPs that should be fine, but for a DATETIME, if it is stored during the summer and fetched during the winter or vice-versa, the offset from UTC is actually not the same as for the current offset from UTC (if summer time aka daylight saving time is used for the timezone in question).
 
-```
-mysql> SELECT '101112' + INTERVAL 1 HOUR;
-+----------------------------+
-| '101112' + INTERVAL 1 HOUR |
-+----------------------------+
-| 2010-11-12 01:00:00        |
-+----------------------------+
-1 row in set (0,00 sec)
-```
-
-Epgsql
-------
-
-TODO
-
-All date and time types as erlang:timestamp()
----------------------------------------------
-
-* Can represent microseconds
-* Independent of time zone
-* Can't represent negative TIME values
-* One Erlang type for all different MySQL date and time types
-
-Since erlang:now() is a unix timestamp, i.e. the number of seconds since the epoch in UTC, we need to convert timestamps between the MySQL server's timezone and UTC.
-
-Because DATETIME, DATE and TIME are stored without timezone information, we have to assume they are stored in the server's current time zone, i.e. the server time zone never changes (apart from summer time aka daylight saving time).
-
-Fortunately it is possible to fetch the server timezone. In my case, I get `CET` as the current timezone.
-
-```
-mysql> select @@time_zone, @@system_time_zone;
-+-------------+--------------------+
-| @@time_zone | @@system_time_zone |
-+-------------+--------------------+
-| SYSTEM      | CET                |
-+-------------+--------------------+
-1 row in set (0,00 sec)
-```
-
-When I try to set `time_zone` to any named timezone other than `SYSTEM`, such as CET, GMT or EST, I get an error. When I list the named timezones I get an empty result. This suggests we need to add all possible named timezones and their offset to UTC and summer time info to our application to be able to detect the current timezone offset.
-
-Can we assume all datetime values we get from MySQL are in the current timezone? Well, not really. UTC_TIMESTAMP() always returns a datetime in UTC. Timestamp values are stored in UTC and converted when fetched/stored to/from the current timezone. Datetime values on the other hand are stored without timezone information and are always returned as stored. Thus, changing the current timezone would only mess upp these values. They are only meaningful if we know in which timezone they were set. The only reasonable assumption is that they are in the `SYSTEM` time zone.'
-
-Thus, what we would need to do is
-
-* when retreiving a datetime,
-  * convert it to UTC
-  * convert the UTC timestamp to an erlang:timestamp()
-* when setting a datetime
-  * convert the erlang:timestamp() to the local timezone of the database
-  * convert it to the appropriate MySQL type.
+A way to avoid time zone problems is to set the time zone to UTC and store all date and time values in UTC. This can be done by executing the query `SET time_zone = '+00:00'` each time you connect to MySQL. This requires that you don't already have any non-UTC date and time values stored.

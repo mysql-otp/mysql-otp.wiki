@@ -27,7 +27,7 @@ DECIMAL without precision loss          | yes [3]   | no, float | ?             
 Microseconds in TIME and DATETIME<br>(MySQL 5.6.4+) | yes | no | no                   | N/A
 Negative TIME                           | yes       | no       | ?                    | N/A
 BIT(N) representation                   | bitstring | binary   | binary               | N/A
-License                                 | LGPLv3+   | Expat    | 3-clause BSD         | 3-clause BSD
+License                                 | LGPLv3+   | Expat    | 3-clause&nbsp;BSD         | 3-clause&nbsp;BSD
 
 Notes:
 

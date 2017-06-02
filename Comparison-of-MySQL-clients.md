@@ -2,7 +2,7 @@ This page aims at comparing some different MySQL clients/drivers for Erlang.
 
 This chart compares MySQL/OTP to the most used ones. More are listed in less detail below.
 
-                                        | MySQL/OTP | Emysql   | erlang-mysql-driver  | YXA
+|                                        | MySQL/OTP | Emysql   | erlang-mysql-driver  | YXA |
 ----------------------------------------|-----------|----------|----------------------|-----------
 Compared version                        | 0.7.1     | 0.4.1    | ? (updated 2007)     | ?
 Text protocol                           | yes       | yes      | yes                  | yes

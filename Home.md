@@ -3,7 +3,7 @@ Welcome to the MySQL/OTP project wiki!
 ### MySQL driver for Erlang/OTP (main project)
 
 * Implements a `gen_server` to represent a connection to a MySQL server in plain Erlang.
-* Github page: https://github.com/mysql-top/mysql-otp
+* Github page: https://github.com/mysql-otp/mysql-otp
 * Documentation: https://mysql-otp.github.io/mysql-otp/
 * Hex package: https://hex.pm/packages/mysql
 

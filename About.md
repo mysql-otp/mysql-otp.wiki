@@ -1,3 +1,0 @@
-This project was initiated by Viktor ([zuiderkwast](https://github.com/zuiderkwast/)) while working for a company together with Emil "Emfa" ([emfa](https://github.com/emfa/)) and Raoul ([RaoH](https://github.com/RaoH/)). We worked in a project where we were using Erlang and MySQL in an e-commerce platform and had the pleasure of replacing PHP code with Erlang code.
-
-We hope that a decent driver for MySQL can ease the transition from PHP/Perl/Python to Erlang for some of all those web projects built on the so called LAMP stack.

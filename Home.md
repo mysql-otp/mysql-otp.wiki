@@ -12,7 +12,7 @@ Welcome to the MySQL/OTP project wiki!
 #### Mysql/Otp + Poolboy
 
 * Pool handling for MySQL/OTP based on [devinus/poolboy](https://github.com/devinus/poolboy).
-* Github page: https://github.com/mysql-top/mysql-otp-poolboy
+* Github page: https://github.com/mysql-otp/mysql-otp-poolboy
 
 #### mysql_pool
 

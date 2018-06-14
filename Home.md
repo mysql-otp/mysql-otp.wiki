@@ -16,7 +16,7 @@ Welcome to the MySQL/OTP project wiki!
 
 #### mysql_pool
 
-* Erlang mysql pool based on mysql-otp and pooler 
+* Erlang mysql pool based on mysql-otp and [seth/pooler](https://github.com/seth/pooler)
 * Github page: https://github.com/silviucpp/mysql_pool
 
 ### Other projects using MySQL/OTP
